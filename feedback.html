@@ -19,7 +19,7 @@
     section { padding: 22px 24px }
     p { margin: 0 0 1rem }
     label { display: block; font-weight: 650 }
-    select, input[type=text], textarea { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid #899da0; border-radius: 7px; background: white; color: inherit; font: inherit }
+    select, input[type=text], input[type=date], textarea { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid #899da0; border-radius: 7px; background: white; color: inherit; font: inherit }
     textarea { display: block; min-height: 5.3rem; resize: vertical }
     .question { margin-bottom: 1rem }
     .muted, small { color: #435c66 }
@@ -32,7 +32,8 @@
     :focus-visible { outline: 3px solid #db8a22; outline-offset: 3px }
     .check { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0; font-weight: 400 }
     .check input { width: 20px; height: 20px; flex: none }
-    #output { min-height: 9rem }
+    summary { color: #145956; cursor: pointer; padding: 10px 0 }
+    #public-output, #output { min-height: 9rem }
     .hint { margin-top: 8px; font-size: .9rem }
     #status { min-height: 1.5em; margin: 9px 0 0; color: #145956 }
     .destination { margin: 12px 0 0; border-top: 1px solid #dbe5e4; padding-top: 14px }
@@ -42,8 +43,8 @@
 </head>
 <body>
 <main>
-  <header><a href="./">← Dr. Pakniyat’s card</a><h1 id="title">Patient feedback</h1></header>
-  <noscript><section><p><a href="https://www.imh.ae/contact">Give private feedback to International Modern Hospital</a></p><p><a href="https://maps.app.goo.gl/CZNU1CQVAK6Wx9RK6">Review International Modern Hospital on Google Maps</a></p></section></noscript>
+  <header><a href="./">← Dr. Abdolghader Pakniyat’s card</a><h1 id="title">Patient feedback</h1></header>
+  <noscript><section><p><a href="https://www.imh.ae/contact">Give private feedback to International Modern Hospital</a></p><p><a href="https://search.google.com/local/writereview?placeid=ChIJ8T9V8BpDXz4RqwDxOfmShyo">Review International Modern Hospital on Google Maps</a></p></section></noscript>
   <section id="writer" hidden>
     <p id="intro"></p>
     <form id="questions" autocomplete="off">
@@ -75,7 +76,7 @@
     <a id="skip" rel="noreferrer" target="_blank"></a>
   </section>
   <section id="review" hidden>
-    <h2 id="draft-title">Your draft</h2>
+    <h2 id="draft-title">Your private note</h2>
     <button id="back" type="button" class="back">← Back to answers</button>
     <label for="output"><small>Edit the wording so it sounds like you.</small></label>
     <textarea id="output" rows="6" dir="auto" required autocomplete="off"></textarea>
@@ -93,18 +94,48 @@
     <div class="destination">
       <p id="next"></p>
       <a class="action" id="destination" target="_blank" rel="noreferrer"></a>
-      <p id="doctor-contact" class="hint" hidden><a href="https://wa.me/971504267339" target="_blank" rel="noreferrer">Open Dr. Pakniyat’s WhatsApp</a> to paste your note directly. Your number is visible when you send it.</p>
+      <div id="doctor-contact" hidden>
+        <p class="hint"><a href="https://wa.me/971504267339" target="_blank" rel="noreferrer">Open Dr. Pakniyat’s WhatsApp</a> to paste your note. Your number is visible when you send it.</p>
+        <button id="instagram" type="button">Copy note &amp; open Instagram</button>
+        <p class="hint">Message <a href="https://www.instagram.com/dr.abdolem/" target="_blank" rel="noreferrer">@dr.abdolem</a> for a personal thank-you. Your Instagram profile will be visible. Please send medical questions through the hospital.</p>
+        <a id="instagram-manual" href="https://ig.me/m/dr.abdolem" hidden>Open Instagram after copying</a>
+      </div>
     </div>
+    <div class="destination">
+      <button id="prepare-public" type="button">Adapt my note for a Google review</button>
+      <p class="hint">Preview a separate public draft for International Modern Hospital.</p>
+    </div>
+  </section>
+  <section id="public-editor" hidden>
+    <h2>Preview your Google review</h2>
+    <button id="public-back" type="button" class="back">← Back to answers</button>
+    <p class="hint">This review is for International Modern Hospital, Dubai. Before posting publicly, remove anything you would like to keep private.</p>
+    <label for="public-output">Your review</label>
+    <textarea id="public-output" rows="6" dir="auto" autocomplete="off"></textarea>
+    <button id="spell-name" hidden type="button">Use “Dr. Abdolghader Pakniyat”</button>
+    <details id="visit-options">
+      <summary>Add the date of your visit</summary>
+      <label for="visit-date">Visit date <small>Optional</small></label>
+      <input type="date" id="visit-date">
+      <button id="add-date" type="button">Insert date in review</button>
+    </details>
+    <p class="hint">On Google, paste your text, choose your own stars and tap Post.</p>
+    <button class="primary" id="to-google" type="button">Copy &amp; open Google review</button>
+    <p id="public-status" role="status"></p>
+    <p class="hint"><a id="google-manual" rel="noreferrer" href="https://search.google.com/local/writereview?placeid=ChIJ8T9V8BpDXz4RqwDxOfmShyo">Open the Google review form</a></p>
   </section>
 </main>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
 const privateNote = new URLSearchParams(location.search).get('type') === 'note';
-const maps = 'https://maps.app.goo.gl/CZNU1CQVAK6Wx9RK6';
+const maps = 'https://search.google.com/local/writereview?placeid=ChIJ8T9V8BpDXz4RqwDxOfmShyo';
 const hospital = 'https://www.imh.ae/contact';
 const targetUrl = privateNote ? hospital : maps;
 const draft = byId('output');
+const publicDraft = byId('public-output');
+const fullName = 'Dr. Abdolghader Pakniyat';
+const instagram = 'https://ig.me/m/dr.abdolem';
 const status = byId('status');
 byId('title').textContent = privateNote ? 'Recognize a team member' : 'Review the hospital';
 document.title = byId('title').textContent + ' · Dr. Pakniyat';
@@ -159,6 +190,18 @@ byId('questions').addEventListener('submit', event => {
                 sentence(byId('second-start').value, byId('second').value)].filter(Boolean).join(' ');
   const who = doctor ? 'Dr. Abdolghader Pakniyat' : byId('other').value.trim();
   const composed = privateNote ? 'To ' + who + ',\n\n' + body : body;
+  if (!privateNote) {
+    if (lastAnswers !== undefined && composed !== lastAnswers && publicDraft.value !== originalDraft &&
+        !window.confirm('Replace your edited review with these updated answers?')) return;
+    if (composed !== lastAnswers) {
+      publicDraft.value = composed;
+      originalDraft = composed;
+      lastAnswers = composed;
+      clearVisitDate();
+    }
+    showPublic();
+    return;
+  }
   if (composed !== lastAnswers) {
     if (lastAnswers !== undefined && draft.value !== originalDraft &&
         !window.confirm('Replace the edits in your draft with these updated answers?')) return;
@@ -174,40 +217,43 @@ byId('questions').addEventListener('submit', event => {
   byId('save').hidden = !privateNote;
   byId('send').hidden = !privateNote || typeof navigator.share !== 'function';
   byId('doctor-contact').hidden = !privateNote || !doctor;
-  byId('copy').textContent = privateNote ? 'Copy note' : 'Copy review';
-  byId('next').textContent = privateNote
-    ? 'To send it through the hospital, copy the note and paste it into the Message field on the hospital contact form.'
-    : 'Copy your draft, open the hospital listing, and select “Write a review.” You choose the stars and decide whether to post.';
+  byId('copy').textContent = 'Copy note';
+  byId('next').textContent = 'To send it through the hospital, copy the note and paste it into the Message field on the hospital contact form.';
   const destination = byId('destination');
-  destination.href = targetUrl;
-  destination.textContent = privateNote ? 'Open hospital contact form' : 'Open Google Maps';
+  destination.href = hospital;
+  destination.textContent = 'Open hospital contact form';
   draft.focus();
   window.scrollTo(0, 0);
 });
 function exportText() {
   if (!validText(draft)) return '';
-  if (!privateNote) return draft.value.trim();
   const date = new Intl.DateTimeFormat('en-GB', {dateStyle: 'long'}).format(new Date());
   const permission = byId('permission').checked
     ? 'The writer gives the recipient permission to quote this note without their name in a professional portfolio.'
     : 'Private note for the recipient. The writer has not given permission for portfolio use.';
   return draft.value.trim() + '\n\n' + date + '\n' + permission;
 }
-byId('copy').addEventListener('click', async () => {
+async function copyNote(openInstagram = false) {
   const text = exportText();
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    status.textContent = privateNote ? 'Note and sharing preference copied.' : 'Review copied. It is ready to paste into Google Maps.';
+    status.textContent = 'Note and sharing preference copied.';
+    if (openInstagram) location.assign(instagram);
   } catch {
     const fallback = byId('manual');
     fallback.hidden = false;
     fallback.value = text;
     fallback.focus();
     fallback.select();
-    status.textContent = 'Use your device’s Copy command on the selected text.';
+    byId('instagram-manual').hidden = !openInstagram;
+    status.textContent = openInstagram
+      ? 'Copy the selected note, then open Instagram and paste it in your message.'
+      : 'Use your device’s Copy command on the selected text.';
   }
-});
+}
+byId('copy').addEventListener('click', () => copyNote());
+byId('instagram').addEventListener('click', () => copyNote(true));
 byId('send').addEventListener('click', async () => {
   const text = exportText();
   if (!text) return;
@@ -230,9 +276,106 @@ function resetCopyStatus() {
   status.textContent = '';
   byId('manual').hidden = true;
   byId('manual').value = '';
+  byId('instagram-manual').hidden = true;
 }
 draft.addEventListener('input', resetCopyStatus);
 byId('permission').addEventListener('change', resetCopyStatus);
+
+let sourceNote;
+let initialConversion = '';
+let insertedDate = '';
+const visitDate = byId('visit-date');
+function localDateString(d) {
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
+visitDate.max = localDateString(new Date());
+function clearVisitDate() {
+  visitDate.value = '';
+  visitDate.setCustomValidity('');
+  insertedDate = '';
+  byId('visit-options').open = false;
+}
+visitDate.addEventListener('input', () => visitDate.setCustomValidity(''));
+
+// Offer spelling help only for a name the writer has already entered.
+const mentionedName = /\b(?:Dr\.?\s+(?:(?:Abdolghader|Abdulghader|Abdolghadir|Abdulqader|Abdol)\s+)?Pakni(?:yat|at|et)|(?:Abdolghader|Abdulghader|Abdolghadir|Abdulqader)\s+Pakni(?:yat|at|et)|Dr\.?\s+(?:Abdolghader|Abdol)(?=\s*(?:[.,!?]|$)|\s+(?:was|is|had|helped|explained|listened|took|gave|saw|treated)\b))\b/gi;
+function refreshPublicControls() {
+  byId('spell-name').hidden = publicDraft.value.replace(mentionedName, fullName) === publicDraft.value;
+  byId('public-status').textContent = '';
+}
+function showPublic() {
+  byId('writer').hidden = true;
+  byId('review').hidden = true;
+  byId('public-editor').hidden = false;
+  byId('title').textContent = 'Review the hospital';
+  byId('public-back').textContent = privateNote ? '← Back to private note' : '← Back to answers';
+  refreshPublicControls();
+  publicDraft.focus();
+  window.scrollTo(0, 0);
+}
+byId('prepare-public').addEventListener('click', () => {
+  if (!validText(draft)) return;
+  const source = draft.value.trim();
+  if (source !== sourceNote) {
+    if (sourceNote !== undefined && publicDraft.value !== initialConversion &&
+        !window.confirm('Replace your edited public draft with this updated note?')) return;
+    const recipient = byId('recipient').value === 'doctor' ? fullName : byId('other').value.trim();
+    const salutation = 'To ' + recipient + ',';
+    let body = source.startsWith(salutation) ? source.slice(salutation.length).trimStart() : source;
+    body = body
+      .replace(/^(?:thank you|thanks) for (the|your|all|everything)\b/i, 'I appreciated $1')
+      .replace(/^(?:thank you|thanks) for ((?:not )?(?:helping|explaining|listening|taking|being|answering|making|checking|showing|giving|keeping|following))\b/i, 'I appreciated you $1');
+    publicDraft.value = body;
+    initialConversion = body;
+    sourceNote = source;
+    clearVisitDate();
+  }
+  showPublic();
+});
+byId('public-back').addEventListener('click', () => {
+  byId('public-editor').hidden = true;
+  if (privateNote) {
+    byId('review').hidden = false;
+    byId('title').textContent = 'Recognize a team member';
+    draft.focus();
+  } else {
+    byId('writer').hidden = false;
+    byId('first').focus();
+  }
+});
+byId('spell-name').addEventListener('click', () => {
+  publicDraft.value = publicDraft.value.replace(mentionedName, fullName);
+  refreshPublicControls();
+  publicDraft.focus();
+});
+byId('add-date').addEventListener('click', () => {
+  if (!visitDate.value) visitDate.setCustomValidity('Choose your visit date first.');
+  if (!visitDate.reportValidity()) return;
+  const [year, month, day] = visitDate.value.split('-').map(Number);
+  const local = new Date(year, month - 1, day, 12);
+  const dateLine = 'I visited on ' + new Intl.DateTimeFormat('en-GB', {dateStyle: 'long'}).format(local) + '.';
+  let body = publicDraft.value.trim();
+  if (insertedDate && body.endsWith(insertedDate)) body = body.slice(0, -insertedDate.length).trimEnd();
+  publicDraft.value = [body, dateLine].filter(Boolean).join('\n\n');
+  insertedDate = dateLine;
+  refreshPublicControls();
+  byId('visit-options').open = false;
+  publicDraft.focus();
+});
+publicDraft.addEventListener('input', refreshPublicControls);
+byId('to-google').addEventListener('click', async () => {
+  if (!validText(publicDraft)) return;
+  try {
+    await navigator.clipboard.writeText(publicDraft.value.trim());
+  } catch {
+    publicDraft.focus();
+    publicDraft.select();
+    byId('public-status').textContent = 'Use Copy on the selected review, then tap “Open the Google review form.”';
+    return;
+  }
+  location.assign(maps);
+});
+
 </script>
 </body>
 </html>
