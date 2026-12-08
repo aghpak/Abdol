@@ -50,7 +50,7 @@
   <header>
     <a href="./">← Dr. Abdolghader Pakniyat’s card</a>
     <h1 id="title">Feedback about your visit</h1>
-    <p id="scope">International Modern Hospital · Dubai</p>
+    <p id="scope">Feedback about your hospital visit</p>
   </header>
   <noscript><section><p><a href="https://search.google.com/local/writereview?placeid=ChIJ8T9V8BpDXz4RqwDxOfmShyo">Review the hospital on Google</a></p><p><a href="https://www.imh.ae/contact">Send feedback privately to the hospital</a></p></section></noscript>
   <section id="editor" hidden>
@@ -151,9 +151,9 @@ function updateAction() {
   el('spelling').hidden = privateMode || draft.value.replace(namePattern,doctorName) === draft.value;
 }
 function render() {
-  el('title').textContent = privateMode ? 'Send a private note' : 'Write a Google review';
+  el('title').textContent = privateMode ? 'Send a private note' : 'Review the hospital on Google';
   document.title = el('title').textContent + ' · Dr. Pakniyat';
-  el('scope').textContent = privateMode ? 'International Modern Hospital · Dubai' : 'International Modern Hospital · Public on Google';
+  el('scope').textContent = privateMode ? 'For your doctor or another team member' : 'Your review will be public on Google.';
   el('label').textContent = privateMode ? 'Your private note' : 'Your Google review';
   el('make').textContent = privateMode ? 'Draft my note' : 'Draft my review';
   el('edit-answers').hidden = !privateMode && notePage;
