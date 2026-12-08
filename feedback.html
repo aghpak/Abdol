@@ -10,372 +10,283 @@
   <style>
     * { box-sizing: border-box }
     [hidden] { display: none !important }
-    body { margin: 0; background: #edf2f1; color: #132f44; font: 16px/1.5 system-ui, sans-serif }
-    main { max-width: 32rem; margin: 1rem auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px #132f4412 }
-    header { padding: 22px 24px; background: #132f44; color: white }
-    header a { color: #c5e8e4 }
-    h1 { margin: 14px 0 0; font: 600 clamp(1.8rem, 7vw, 2.3rem)/1.15 Georgia, serif }
-    h2 { margin: 0; font-size: 1.3rem }
+    body { margin: 0; background: #eaf0ee; color: #173346; font: 16px/1.48 system-ui, sans-serif }
+    main { width: min(100%, 480px); margin: clamp(0px, 4vw, 34px) auto; background: white; border-radius: 22px; overflow: hidden; box-shadow: 0 14px 52px #152f4117 }
+    header { padding: 20px 24px; background: #132f44; color: white }
+    header a { color: #cce8e1; display: inline-flex; align-items: center; min-height: 44px }
+    h1 { margin: 6px 0; font: 500 clamp(29px, 7vw, 36px)/1.12 Georgia, serif; letter-spacing: -.03em }
+    header p { margin: 4px 0 0; color: #cee1de }
     section { padding: 22px 24px }
-    p { margin: 0 0 1rem }
+    a { color: #145f5d; text-underline-offset: 3px }
     label { display: block; font-weight: 650 }
-    select, input[type=text], input[type=date], textarea { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid #899da0; border-radius: 7px; background: white; color: inherit; font: inherit }
-    textarea { display: block; min-height: 5.3rem; resize: vertical }
-    .question { margin-bottom: 1rem }
-    .muted, small { color: #435c66 }
-    small { font-size: .88rem; font-weight: 400 }
-    button, .action { display: inline-block; min-height: 44px; border: 1px solid #116b65; border-radius: 8px; padding: 10px 14px; background: white; color: #145956; font: 650 1rem/1.45 system-ui, sans-serif; text-align: center; cursor: pointer; text-decoration: none }
-    .back { border: 0; padding: 8px 0; text-decoration: underline; font-weight: 500 }
-    .primary { background: #116b65; color: white }
-    .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px }
-    a { color: #145956; text-underline-offset: 3px }
-    :focus-visible { outline: 3px solid #db8a22; outline-offset: 3px }
-    .check { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0; font-weight: 400 }
-    .check input { width: 20px; height: 20px; flex: none }
-    summary { color: #145956; cursor: pointer; padding: 10px 0 }
-    #public-output, #output { min-height: 9rem }
-    .hint { margin-top: 8px; font-size: .9rem }
-    #status { min-height: 1.5em; margin: 9px 0 0; color: #145956 }
-    .destination { margin: 12px 0 0; border-top: 1px solid #dbe5e4; padding-top: 14px }
-    #skip { display: inline-block; margin-top: 16px }
-    @media(max-width:520px) { body { background: white } main { margin: 0; border-radius: 0; box-shadow: none } }
+    textarea, select, input[type=text], input[type=date] { width: 100%; padding: 11px; margin: 6px 0 10px; border: 1px solid #8ba7a5; border-radius: 8px; background: white; color: inherit; font: inherit }
+    textarea { display: block; resize: vertical; min-height: 78px }
+    .hint { margin: 7px 0 12px; color: #445e65; font-size: .9rem }
+    button { min-height: 44px; padding: 9px 13px; border-radius: 8px; border: 1px solid #a6c2bc; background: white; color: #145956; font: 650 .96rem/1.4 system-ui, sans-serif; cursor: pointer }
+    .primary { width: 100%; margin-top: 3px; background: #126961; color: white; border-color: #126961 }
+    details { border-top: 1px solid #dce6e3 }
+    summary { min-height: 44px; padding: 11px 0; cursor: pointer; color: #245e59; font-weight: 600 }
+    details > div { padding: 2px 0 14px }
+    .group { display: flex; flex-wrap: wrap; gap: 8px }
+    .check { display: flex; align-items: flex-start; gap: 9px; margin: 4px 0 10px; font-size: .93rem; font-weight: 400 }
+    .check input { width: 19px; height: 19px; flex: none }
+    .textbtn { display: inline-flex; align-items: center; padding: 8px 0; min-height: 44px; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; color: #145f5d }
+    #fallback { padding: 12px 0 }
+    #status:not(:empty) { margin: 10px 0; color: #145956 }
+    :focus-visible { outline: 3px solid #ca852c; outline-offset: 2px }
+    @media(max-width:520px) { body { background: white } main { margin: 0 auto; border-radius: 0; box-shadow: none } }
   </style>
 </head>
 <body>
 <main>
-  <header><a href="./">← Dr. Abdolghader Pakniyat’s card</a><h1 id="title">Patient feedback</h1></header>
-  <noscript><section><p><a href="https://www.imh.ae/contact">Give private feedback to International Modern Hospital</a></p><p><a href="https://search.google.com/local/writereview?placeid=ChIJ8T9V8BpDXz4RqwDxOfmShyo">Review International Modern Hospital on Google Maps</a></p></section></noscript>
-  <section id="writer" hidden>
-    <p id="intro"></p>
-    <form id="questions" autocomplete="off">
-      <div id="recipient-fields" class="question" hidden>
-        <label for="recipient">Who is your note for?</label>
-        <select id="recipient"><option value="doctor">Dr. Abdolghader Pakniyat</option><option value="other">Another team member</option></select>
-        <div id="other-fields" hidden>
-          <label for="other">Their name or role</label>
-          <input id="other" type="text" maxlength="100" dir="auto">
-        </div>
-      </div>
-      <div class="question">
-        <label for="first" id="first-label">What happened during your visit?</label>
-        <select id="first-start" aria-label="Choose a sentence starter for your first answer">
-          <option value="">Start in my own words</option><option value="I noticed">I noticed…</option><option value="I appreciated">I appreciated…</option><option value="I had difficulty with">I had difficulty with…</option>
-        </select>
-        <textarea id="first" rows="2" maxlength="1600" dir="auto" required></textarea>
-      </div>
-      <div class="question">
-        <label for="second">What would you like to add? <small>Optional</small></label>
-        <select id="second-start" aria-label="Choose a sentence starter for your second answer">
-          <option value="">Start in my own words</option><option value="I felt">I felt…</option><option value="It helped me">It helped me…</option><option value="It would help if">It would help if…</option>
-        </select>
-        <textarea id="second" rows="2" maxlength="1400" dir="auto"></textarea>
-      </div>
-      <p class="muted hint">Please leave out diagnoses, patient names and contact details. Your draft stays in this browser until you choose to share it.</p>
-      <button class="primary" type="submit">Write my draft</button>
-    </form>
-    <a id="skip" rel="noreferrer" target="_blank"></a>
-  </section>
-  <section id="review" hidden>
-    <h2 id="draft-title">Your private note</h2>
-    <button id="back" type="button" class="back">← Back to answers</button>
-    <label for="output"><small>Edit the wording so it sounds like you.</small></label>
-    <textarea id="output" rows="6" dir="auto" required autocomplete="off"></textarea>
-    <div id="private-tools" hidden>
-      <label class="check"><input type="checkbox" id="permission"><span>The recipient may quote this note without my name in a professional portfolio. <small>Optional</small></span></label>
-      <small>Your sharing preference is included with the note.</small>
+  <header>
+    <a href="./">← Dr. Abdolghader Pakniyat’s card</a>
+    <h1 id="title">Feedback about your visit</h1>
+    <p id="scope">International Modern Hospital · Dubai</p>
+  </header>
+  <noscript><section><p><a href="https://search.google.com/local/writereview?placeid=ChIJ8T9V8BpDXz4RqwDxOfmShyo">Review the hospital on Google</a></p><p><a href="https://www.imh.ae/contact">Send feedback privately to the hospital</a></p></section></noscript>
+  <section id="editor" hidden>
+    <button type="button" class="textbtn" id="back-note" hidden>← Back to my private note</button>
+    <div id="address" hidden>
+      <label for="recipient">To</label>
+      <select id="recipient"><option value="doctor">Dr. Abdolghader Pakniyat</option><option value="other">Another team member</option></select>
+      <div id="other-row" hidden><label for="other">Team member’s name or role</label><input id="other" type="text" maxlength="100" dir="auto" autocomplete="off"></div>
     </div>
-    <div class="buttons">
-      <button class="primary" id="copy" type="button">Copy draft</button>
-      <button id="send" type="button" hidden>Share note…</button>
-      <button id="save" type="button" hidden>Save note as a file</button>
+    <label for="draft" id="label">What would you like to share?</label>
+    <textarea id="draft" rows="4" dir="auto" autocomplete="off"></textarea>
+    <button type="button" class="textbtn" id="spelling" hidden>Use “Dr. Abdolghader Pakniyat”</button>
+    <p class="hint">Please leave out patient names and medical details.</p>
+    <button id="primary" class="primary" type="button"></button>
+    <p id="how" class="hint"></p>
+    <div id="status" role="status"></div>
+    <div id="fallback" hidden>
+      <label for="manual">Text to copy</label><textarea id="manual" readonly dir="auto" rows="4"></textarea>
+      <a id="continue" hidden>Continue after copying</a>
     </div>
-    <p id="status" role="status"></p>
-    <textarea id="manual" rows="4" readonly hidden aria-label="Text to copy manually" dir="auto"></textarea>
-    <div class="destination">
-      <p id="next"></p>
-      <a class="action" id="destination" target="_blank" rel="noreferrer"></a>
-      <div id="doctor-contact" hidden>
-        <p class="hint"><a href="https://wa.me/971504267339" target="_blank" rel="noreferrer">Open Dr. Pakniyat’s WhatsApp</a> to paste your note. Your number is visible when you send it.</p>
-        <button id="instagram" type="button">Copy note &amp; open Instagram</button>
-        <p class="hint">Message <a href="https://www.instagram.com/dr.abdolem/" target="_blank" rel="noreferrer">@dr.abdolem</a> for a personal thank-you. Your Instagram profile will be visible. Please send medical questions through the hospital.</p>
-        <a id="instagram-manual" href="https://ig.me/m/dr.abdolem" hidden>Open Instagram after copying</a>
+
+    <details id="guide">
+      <summary>Help me find the words</summary>
+      <div>
+        <label for="first">What happened?</label>
+        <select id="starter" aria-label="Optional sentence starter"><option value="">In my own words</option><option>I noticed</option><option>I appreciated</option><option>I had difficulty with</option></select>
+        <textarea id="first" rows="2" dir="auto" maxlength="1600" autocomplete="off"></textarea>
+        <label for="second">How did it affect you? <small>(optional)</small></label>
+        <textarea id="second" rows="2" dir="auto" maxlength="1400" autocomplete="off"></textarea>
+        <button type="button" id="use-words">Add to my draft</button>
       </div>
-    </div>
-    <div class="destination">
-      <button id="prepare-public" type="button">Adapt my note for a Google review</button>
-      <p class="hint">Preview a separate public draft for International Modern Hospital.</p>
-    </div>
-  </section>
-  <section id="public-editor" hidden>
-    <h2>Preview your Google review</h2>
-    <button id="public-back" type="button" class="back">← Back to answers</button>
-    <p class="hint">This review is for International Modern Hospital, Dubai. Before posting publicly, remove anything you would like to keep private.</p>
-    <label for="public-output">Your review</label>
-    <textarea id="public-output" rows="6" dir="auto" autocomplete="off"></textarea>
-    <button id="spell-name" hidden type="button">Use “Dr. Abdolghader Pakniyat”</button>
-    <details id="visit-options">
-      <summary>Add the date of your visit</summary>
-      <label for="visit-date">Visit date <small>Optional</small></label>
-      <input type="date" id="visit-date">
-      <button id="add-date" type="button">Insert date in review</button>
     </details>
-    <p class="hint">On Google, paste your text, choose your own stars and tap Post.</p>
-    <button class="primary" id="to-google" type="button">Copy &amp; open Google review</button>
-    <p id="public-status" role="status"></p>
-    <p class="hint"><a id="google-manual" rel="noreferrer" href="https://search.google.com/local/writereview?placeid=ChIJ8T9V8BpDXz4RqwDxOfmShyo">Open the Google review form</a></p>
+    <details id="dates">
+      <summary>Add a visit date</summary>
+      <div><label for="date">Date of your visit</label><input id="date" type="date"><button id="insert" type="button">Add date to review</button></div>
+    </details>
+    <details id="options" hidden>
+      <summary>Sharing options</summary>
+      <div>
+        <label class="check"><input type="checkbox" id="permission"><span>Allow the recipient to quote this note without my name in a professional portfolio.</span></label>
+        <div class="group"><button id="copy" type="button">Copy note</button><button id="save" type="button">Save note as a file</button><button id="share-note" type="button" hidden>Share note…</button></div>
+        <div id="doctor-options"><button id="whatsapp" class="textbtn" type="button">Send via WhatsApp</button><span class="hint"> · Your number is visible.</span><br><a class="textbtn" href="https://www.instagram.com/dr.abdolem/">Open Instagram profile</a></div>
+        <button id="hospital-send" class="textbtn" type="button">Send through the hospital</button>
+      </div>
+    </details>
+    <button id="adapt" class="textbtn" type="button" hidden>Adapt this note for a public review</button>
   </section>
 </main>
 <script>
 'use strict';
-const byId = id => document.getElementById(id);
-const privateNote = new URLSearchParams(location.search).get('type') === 'note';
-const maps = 'https://search.google.com/local/writereview?placeid=ChIJ8T9V8BpDXz4RqwDxOfmShyo';
-const hospital = 'https://www.imh.ae/contact';
-const targetUrl = privateNote ? hospital : maps;
-const draft = byId('output');
-const publicDraft = byId('public-output');
-const fullName = 'Dr. Abdolghader Pakniyat';
+const el = id => document.getElementById(id);
+const doctorName = 'Dr. Abdolghader Pakniyat';
+const google = 'https://search.google.com/local/writereview?placeid=ChIJ8T9V8BpDXz4RqwDxOfmShyo';
 const instagram = 'https://ig.me/m/dr.abdolem';
-const status = byId('status');
-byId('title').textContent = privateNote ? 'Recognize a team member' : 'Review the hospital';
-document.title = byId('title').textContent + ' · Dr. Pakniyat';
-byId('intro').textContent = privateNote
-  ? 'Write a private note for someone at International Modern Hospital. A few words are enough.'
-  : 'Write about your experience at International Modern Hospital, Dubai. Use your own words or choose a sentence starter.';
-byId('writer').hidden = false;
-byId('recipient-fields').hidden = !privateNote;
-if (privateNote) byId('first-label').textContent = 'What would you like them to know?';
-const skip = byId('skip');
-skip.href = targetUrl;
-skip.textContent = privateNote ? 'Go directly to the hospital contact form' : 'Write directly on Google Maps';
-function updateRecipient() {
-  const other = privateNote && byId('recipient').value === 'other';
-  byId('other-fields').hidden = !other;
-  byId('other').required = other;
-  byId('other').disabled = !other;
-}
-byId('recipient').addEventListener('change', updateRecipient);
-updateRecipient();
+const hospital = 'https://www.imh.ae/contact';
+const whatsapp = 'https://wa.me/971504267339';
+const params = new URLSearchParams(location.search);
+const notePage = params.get('type') === 'note';
+const draft = el('draft');
+const date = el('date');
+let privateMode = notePage;
+let privateText = '';
+let previousNoteSource;
+let firstPublicVersion = '';
+let publicText = '';
+let insertedDate = '';
+const namePattern = /\b(?:Dr\.?\s+(?:(?:Abdolghader|Abdulghader|Abdolghadir|Abdulqader|Abdol)\s+)?Pakni(?:yat|at|et)|(?:Abdolghader|Abdulghader|Abdolghadir|Abdulqader)\s+Pakni(?:yat|at|et)|Dr\.?\s+(?:Abdolghader|Abdol)(?=\s*(?:[.,!?]|$)|\s+(?:was|is|had|helped|explained|listened|took|gave|saw|treated)\b))\b/gi;
+const now = new Date();
+date.max = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+const isDoctor = () => el('recipient').value === 'doctor';
 
-function sentence(starter, answer) {
-  let result = answer.trim();
-  if (!result) return '';
-  if (starter && !result.toLowerCase().startsWith(starter.toLowerCase() + ' ')) {
-    result = starter + ' ' + result;
-  }
-  result = result.replace(/^[a-z]/, letter => letter.toUpperCase());
-  if (/[\p{L}\p{N}]$/u.test(result)) result += '.';
-  return result;
+function resetDelivery() {
+  el('status').textContent = '';
+  el('fallback').hidden = true;
+  el('manual').value = '';
+  el('continue').hidden = true;
 }
-function validText(field) {
+function updateAction() {
+  resetDelivery();
+  if (privateMode) {
+    el('primary').textContent = isDoctor() ? 'Copy note & open Instagram' : 'Copy note & open hospital form';
+    el('how').textContent = isDoctor() ? 'Paste your note in a DM to @dr.abdolem. Your Instagram profile will be visible.' : 'Paste the note into the hospital’s Message field and send.';
+  } else {
+    el('primary').textContent = draft.value.trim() ? 'Copy & open Google review' : 'Write directly on Google';
+    el('how').textContent = draft.value.trim() ? 'On Google, paste your draft, choose your stars and post.' : '';
+  }
+  el('spelling').hidden = privateMode || draft.value.replace(namePattern,doctorName) === draft.value;
+}
+function render() {
+  el('title').textContent = privateMode ? 'Send a private note' : 'Write a Google review';
+  document.title = el('title').textContent + ' · Dr. Pakniyat';
+  el('scope').textContent = privateMode ? 'International Modern Hospital · Dubai' : 'International Modern Hospital · Public on Google';
+  el('label').textContent = privateMode ? 'What would you like them to know?' : 'How was your visit?';
+  draft.placeholder = 'A sentence or two is enough.';
+  el('address').hidden = !privateMode;
+  el('other-row').hidden = isDoctor();
+  el('doctor-options').hidden = !isDoctor();
+  el('hospital-send').hidden = !isDoctor();
+  el('options').hidden = !privateMode;
+  el('dates').hidden = privateMode;
+  el('adapt').hidden = !privateMode;
+  el('back-note').hidden = privateMode || !notePage;
+  el('share-note').hidden = typeof navigator.share !== 'function';
+  el('editor').hidden = false;
+  updateAction();
+}
+function requireWords(field, message) {
   if (field.value.trim()) return true;
-  field.setCustomValidity('Please add a few words.');
+  field.setCustomValidity(message);
   field.reportValidity();
   field.setCustomValidity('');
   return false;
 }
-let lastAnswers;
-let originalDraft;
-byId('back').addEventListener('click', () => {
-  byId('review').hidden = true;
-  byId('writer').hidden = false;
-  byId('first').focus();
-});
-byId('questions').addEventListener('submit', event => {
-  event.preventDefault();
-  if (!validText(byId('first'))) return;
-  const doctor = byId('recipient').value === 'doctor';
-  if (privateNote && !doctor && !validText(byId('other'))) return;
-  const body = [sentence(byId('first-start').value, byId('first').value),
-                sentence(byId('second-start').value, byId('second').value)].filter(Boolean).join(' ');
-  const who = doctor ? 'Dr. Abdolghader Pakniyat' : byId('other').value.trim();
-  const composed = privateNote ? 'To ' + who + ',\n\n' + body : body;
-  if (!privateNote) {
-    if (lastAnswers !== undefined && composed !== lastAnswers && publicDraft.value !== originalDraft &&
-        !window.confirm('Replace your edited review with these updated answers?')) return;
-    if (composed !== lastAnswers) {
-      publicDraft.value = composed;
-      originalDraft = composed;
-      lastAnswers = composed;
-      clearVisitDate();
-    }
-    showPublic();
+function privateExport() {
+  if (!isDoctor() && !requireWords(el('other'),'Enter a name or role.')) return '';
+  if (!requireWords(draft,'Write a few words first.')) return '';
+  const name = isDoctor() ? doctorName : el('other').value.trim();
+  const written = new Intl.DateTimeFormat('en-GB',{dateStyle:'long'}).format(new Date());
+  const permission = el('permission').checked ? 'You may quote this note without my name in your professional portfolio.' : 'Please keep this note private.';
+  return 'To ' + name + ',\n\n' + draft.value.trim() + '\n\n' + written + '\n' + permission;
+}
+async function deliver(url, label) {
+  const text = privateMode ? privateExport() : draft.value.trim();
+  if (!text) {
+    if (!privateMode && url) location.assign(url);
     return;
   }
-  if (composed !== lastAnswers) {
-    if (lastAnswers !== undefined && draft.value !== originalDraft &&
-        !window.confirm('Replace the edits in your draft with these updated answers?')) return;
-    draft.value = composed;
-    originalDraft = composed;
-    lastAnswers = composed;
-    byId('permission').checked = false;
-    resetCopyStatus();
-  }
-  byId('writer').hidden = true;
-  byId('review').hidden = false;
-  byId('private-tools').hidden = !privateNote;
-  byId('save').hidden = !privateNote;
-  byId('send').hidden = !privateNote || typeof navigator.share !== 'function';
-  byId('doctor-contact').hidden = !privateNote || !doctor;
-  byId('copy').textContent = 'Copy note';
-  byId('next').textContent = 'To send it through the hospital, copy the note and paste it into the Message field on the hospital contact form.';
-  const destination = byId('destination');
-  destination.href = hospital;
-  destination.textContent = 'Open hospital contact form';
-  draft.focus();
-  window.scrollTo(0, 0);
-});
-function exportText() {
-  if (!validText(draft)) return '';
-  const date = new Intl.DateTimeFormat('en-GB', {dateStyle: 'long'}).format(new Date());
-  const permission = byId('permission').checked
-    ? 'The writer gives the recipient permission to quote this note without their name in a professional portfolio.'
-    : 'Private note for the recipient. The writer has not given permission for portfolio use.';
-  return draft.value.trim() + '\n\n' + date + '\n' + permission;
-}
-async function copyNote(openInstagram = false) {
-  const text = exportText();
-  if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    status.textContent = 'Note and sharing preference copied.';
-    if (openInstagram) location.assign(instagram);
   } catch {
-    const fallback = byId('manual');
-    fallback.hidden = false;
-    fallback.value = text;
-    fallback.focus();
-    fallback.select();
-    byId('instagram-manual').hidden = !openInstagram;
-    status.textContent = openInstagram
-      ? 'Copy the selected note, then open Instagram and paste it in your message.'
-      : 'Use your device’s Copy command on the selected text.';
+    el('fallback').hidden = false;
+    el('manual').value = text;
+    el('manual').focus();
+    el('manual').select();
+    el('continue').hidden = !url;
+    if (url) {
+      el('continue').href = url;
+      el('continue').textContent = label;
+    }
+    el('status').textContent = 'Use your device’s Copy command on the selected text.';
+    return;
   }
+  el('status').textContent = 'Copied.';
+  if (url) location.assign(url);
 }
-byId('copy').addEventListener('click', () => copyNote());
-byId('instagram').addEventListener('click', () => copyNote(true));
-byId('send').addEventListener('click', async () => {
-  const text = exportText();
+el('primary').addEventListener('click', () => {
+  if (!privateMode) return deliver(google, 'Open Google review');
+  return isDoctor() ? deliver(instagram,'Open Instagram') : deliver(hospital,'Open hospital form');
+});
+el('whatsapp').addEventListener('click', () => deliver(whatsapp,'Open WhatsApp'));
+el('hospital-send').addEventListener('click', () => deliver(hospital,'Open hospital form'));
+el('copy').addEventListener('click', () => deliver('', ''));
+el('permission').addEventListener('change',resetDelivery);
+el('other').addEventListener('input', () => { el('permission').checked = false; resetDelivery(); });
+el('recipient').addEventListener('change', () => { el('permission').checked = false; render(); });
+draft.addEventListener('input',updateAction);
+
+function sentence(starter, answer) {
+  let result = answer.trim();
+  if (!result) return '';
+  if (starter && !result.toLowerCase().startsWith(starter.toLowerCase() + ' ')) result = starter + ' ' + result;
+  result = result.replace(/^[a-z]/, c => c.toUpperCase());
+  return /[\p{L}\p{N}]$/u.test(result) ? result + '.' : result;
+}
+el('use-words').addEventListener('click', () => {
+  if (!requireWords(el('first'),'Add a few words about what happened.')) return;
+  const addition = [sentence(el('starter').value,el('first').value),sentence('',el('second').value)].filter(Boolean).join(' ');
+  draft.value = [draft.value.trim(),addition].filter(Boolean).join('\n\n');
+  el('first').value = el('second').value = el('starter').value = '';
+  el('guide').open = false;
+  updateAction();
+  draft.focus();
+});
+el('spelling').addEventListener('click', () => {
+  draft.value = draft.value.replace(namePattern, doctorName);
+  updateAction();
+  draft.focus();
+});
+el('insert').addEventListener('click', () => {
+  date.required = true;
+  if (!date.reportValidity()) return;
+  const [year, month, day] = date.value.split('-').map(Number);
+  const formatted = new Intl.DateTimeFormat('en-GB',{dateStyle:'long'}).format(new Date(year,month-1,day,12));
+  const line = 'I visited on ' + formatted + '.';
+  const paragraphs = draft.value.trim().split(/\n\s*\n/);
+  const index = insertedDate ? paragraphs.indexOf(insertedDate) : -1;
+  if (index < 0) paragraphs.push(line); else paragraphs[index] = line;
+  draft.value = paragraphs.filter(Boolean).join('\n\n');
+  insertedDate = line;
+  el('dates').open = false;
+  updateAction();
+  draft.focus();
+});
+el('share-note').addEventListener('click', async () => {
+  const text = privateExport();
   if (!text) return;
   try { await navigator.share({text}); }
-  catch (error) { if (error.name !== 'AbortError') status.textContent = 'Use Copy note or Save note as a file.'; }
+  catch (error) { if (error.name !== 'AbortError') el('status').textContent = 'You can copy or save the note instead.'; }
 });
-byId('save').addEventListener('click', () => {
-  const text = exportText();
+el('save').addEventListener('click', () => {
+  const text = privateExport();
   if (!text) return;
-  const url = URL.createObjectURL(new Blob([text + '\n'], {type: 'text/plain;charset=utf-8'}));
+  const url = URL.createObjectURL(new Blob([text + '\n'],{type:'text/plain;charset=utf-8'}));
   const link = document.createElement('a');
   link.href = url;
   link.download = 'staff-recognition-note.txt';
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  setTimeout(() => URL.revokeObjectURL(url),60000);
 });
-function resetCopyStatus() {
-  status.textContent = '';
-  byId('manual').hidden = true;
-  byId('manual').value = '';
-  byId('instagram-manual').hidden = true;
+function switchEditor(toPrivate, value) {
+  privateMode = toPrivate;
+  draft.value = value;
+  el('guide').open = el('options').open = el('dates').open = false;
+  el('first').value = el('second').value = el('starter').value = '';
+  render();
+  draft.focus();
 }
-draft.addEventListener('input', resetCopyStatus);
-byId('permission').addEventListener('change', resetCopyStatus);
-
-let sourceNote;
-let initialConversion = '';
-let insertedDate = '';
-const visitDate = byId('visit-date');
-function localDateString(d) {
-  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
-}
-visitDate.max = localDateString(new Date());
-function clearVisitDate() {
-  visitDate.value = '';
-  visitDate.setCustomValidity('');
-  insertedDate = '';
-  byId('visit-options').open = false;
-}
-visitDate.addEventListener('input', () => visitDate.setCustomValidity(''));
-
-// Offer spelling help only for a name the writer has already entered.
-const mentionedName = /\b(?:Dr\.?\s+(?:(?:Abdolghader|Abdulghader|Abdolghadir|Abdulqader|Abdol)\s+)?Pakni(?:yat|at|et)|(?:Abdolghader|Abdulghader|Abdolghadir|Abdulqader)\s+Pakni(?:yat|at|et)|Dr\.?\s+(?:Abdolghader|Abdol)(?=\s*(?:[.,!?]|$)|\s+(?:was|is|had|helped|explained|listened|took|gave|saw|treated)\b))\b/gi;
-function refreshPublicControls() {
-  byId('spell-name').hidden = publicDraft.value.replace(mentionedName, fullName) === publicDraft.value;
-  byId('public-status').textContent = '';
-}
-function showPublic() {
-  byId('writer').hidden = true;
-  byId('review').hidden = true;
-  byId('public-editor').hidden = false;
-  byId('title').textContent = 'Review the hospital';
-  byId('public-back').textContent = privateNote ? '← Back to private note' : '← Back to answers';
-  refreshPublicControls();
-  publicDraft.focus();
-  window.scrollTo(0, 0);
-}
-byId('prepare-public').addEventListener('click', () => {
-  if (!validText(draft)) return;
+el('adapt').addEventListener('click', () => {
+  if (!requireWords(draft,'Write your note first.')) return;
   const source = draft.value.trim();
-  if (source !== sourceNote) {
-    if (sourceNote !== undefined && publicDraft.value !== initialConversion &&
-        !window.confirm('Replace your edited public draft with this updated note?')) return;
-    const recipient = byId('recipient').value === 'doctor' ? fullName : byId('other').value.trim();
-    const salutation = 'To ' + recipient + ',';
-    let body = source.startsWith(salutation) ? source.slice(salutation.length).trimStart() : source;
-    body = body
-      .replace(/^(?:thank you|thanks) for (the|your|all|everything)\b/i, 'I appreciated $1')
-      .replace(/^(?:thank you|thanks) for ((?:not )?(?:helping|explaining|listening|taking|being|answering|making|checking|showing|giving|keeping|following))\b/i, 'I appreciated you $1');
-    publicDraft.value = body;
-    initialConversion = body;
-    sourceNote = source;
-    clearVisitDate();
+  if (source !== previousNoteSource) {
+    if (previousNoteSource !== undefined && publicText !== firstPublicVersion &&
+        !window.confirm('Replace your edited review with the updated note?')) return;
+    publicText = source.replace(/^(?:thank you|thanks) for (the|your|all|everything)\b/i,'I appreciated $1')
+      .replace(/^(?:thank you|thanks) for ((?:not )?(?:helping|explaining|listening|taking|being|answering|making|checking|showing|giving|keeping|following))\b/i,'I appreciated you $1');
+    firstPublicVersion = publicText;
+    previousNoteSource = source;
+    insertedDate = date.value = '';
   }
-  showPublic();
+  privateText = draft.value;
+  switchEditor(false,publicText);
 });
-byId('public-back').addEventListener('click', () => {
-  byId('public-editor').hidden = true;
-  if (privateNote) {
-    byId('review').hidden = false;
-    byId('title').textContent = 'Recognize a team member';
-    draft.focus();
-  } else {
-    byId('writer').hidden = false;
-    byId('first').focus();
-  }
+el('back-note').addEventListener('click', () => {
+  publicText = draft.value;
+  switchEditor(true,privateText);
 });
-byId('spell-name').addEventListener('click', () => {
-  publicDraft.value = publicDraft.value.replace(mentionedName, fullName);
-  refreshPublicControls();
-  publicDraft.focus();
-});
-byId('add-date').addEventListener('click', () => {
-  if (!visitDate.value) visitDate.setCustomValidity('Choose your visit date first.');
-  if (!visitDate.reportValidity()) return;
-  const [year, month, day] = visitDate.value.split('-').map(Number);
-  const local = new Date(year, month - 1, day, 12);
-  const dateLine = 'I visited on ' + new Intl.DateTimeFormat('en-GB', {dateStyle: 'long'}).format(local) + '.';
-  let body = publicDraft.value.trim();
-  if (insertedDate && body.endsWith(insertedDate)) body = body.slice(0, -insertedDate.length).trimEnd();
-  publicDraft.value = [body, dateLine].filter(Boolean).join('\n\n');
-  insertedDate = dateLine;
-  refreshPublicControls();
-  byId('visit-options').open = false;
-  publicDraft.focus();
-});
-publicDraft.addEventListener('input', refreshPublicControls);
-byId('to-google').addEventListener('click', async () => {
-  if (!validText(publicDraft)) return;
-  try {
-    await navigator.clipboard.writeText(publicDraft.value.trim());
-  } catch {
-    publicDraft.focus();
-    publicDraft.select();
-    byId('public-status').textContent = 'Use Copy on the selected review, then tap “Open the Google review form.”';
-    return;
-  }
-  location.assign(maps);
-});
-
+render();
+if (!notePage && params.get('help') === '1') {
+  const guide = el('guide');
+  el('editor').insertBefore(guide, el('label'));
+  guide.open = true;
+}
 </script>
 </body>
 </html>
