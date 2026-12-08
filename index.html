@@ -11,17 +11,17 @@
   <meta property="og:title" content="Dr. Abdolghader Pakniyat · Emergency Physician">
   <meta property="og:description" content="Save Dr. Abdolghader Pakniyat’s professional contact card. Connect on Instagram, LinkedIn or WhatsApp.">
   <meta property="og:url" content="https://aghpak.github.io/Abdol/">
-  <meta property="og:image" content="https://aghpak.github.io/Abdol/dr-pakniyat-portrait.jpg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="800">
-  <meta property="og:image:height" content="800">
-  <meta property="og:image:alt" content="Portrait of Dr. Abdolghader Pakniyat">
+  <meta property="og:image" content="https://aghpak.github.io/Abdol/contact-card-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="320">
+  <meta property="og:image:height" content="320">
+  <meta property="og:image:alt" content="Dr. Pakniyat’s e-card with his small circular portrait and AP initials">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:image" content="https://aghpak.github.io/Abdol/dr-pakniyat-portrait.jpg">
-  <meta name="twitter:image:alt" content="Portrait of Dr. Abdolghader Pakniyat">
-  <link rel="manifest" href="./card.webmanifest?v=portrait">
-  <link rel="icon" href="./favicon.ico?v=portrait" type="image/x-icon" sizes="16x16 32x32 48x48 64x64">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=portrait">
+  <meta name="twitter:image" content="https://aghpak.github.io/Abdol/contact-card-preview.png">
+  <meta name="twitter:image:alt" content="Dr. Pakniyat’s e-card with his small circular portrait and AP initials">
+  <link rel="manifest" href="./card.webmanifest?v=mini-card">
+  <link rel="icon" href="./favicon.ico?v=mini-card" type="image/x-icon" sizes="16x16 32x32 48x48 64x64">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=mini-card">
   <meta name="apple-mobile-web-app-title" content="Dr. Pakniyat">
   <title>Dr. Abdolghader Pakniyat · Emergency Physician</title>
   <style>
@@ -191,7 +191,7 @@
     shareButton.hidden = false;
     if (!navigator.share) document.getElementById('share-label').textContent = 'Copy link';
     shareButton.addEventListener('click', async () => {
-      const address = new URL('./', document.baseURI).href;
+      const address = new URL('./?v=mini-card', document.baseURI).href;
       const feedback = document.getElementById('status');
       const fallback = document.getElementById('link-fallback');
       feedback.textContent = '';
