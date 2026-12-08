@@ -33,6 +33,14 @@
     .textbtn { display: inline-flex; align-items: center; padding: 8px 0; min-height: 44px; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; color: #145f5d }
     #fallback { padding: 12px 0 }
     #status:not(:empty) { margin: 10px 0; color: #145956 }
+    fieldset { border: 0; margin: 0 0 20px; padding: 0 }
+    legend { font-weight: 650; margin-bottom: 7px; padding: 0 }
+    #feelings button { border-radius: 24px; padding-inline: 18px }
+    #feelings button[aria-pressed=true] { background: #145956; color: white; border-color: #145956 }
+    #questions textarea { min-height: 64px; margin-bottom: 16px }
+    #questions .intro { margin: 0 0 18px }
+    #address { margin-bottom: 14px }
+    #empty:empty { display: none }
     :focus-visible { outline: 3px solid #ca852c; outline-offset: 2px }
     @media(max-width:520px) { body { background: white } main { margin: 0 auto; border-radius: 0; box-shadow: none } }
   </style>
@@ -52,6 +60,27 @@
       <select id="recipient"><option value="doctor">Dr. Abdolghader Pakniyat</option><option value="other">Another team member</option></select>
       <div id="other-row" hidden><label for="other">Team member’s name or role</label><input id="other" type="text" maxlength="100" dir="auto" autocomplete="off"></div>
     </div>
+    <div id="questions">
+      <p class="intro">Answer any one question. A few words are enough.</p>
+      <fieldset><legend>How was your visit overall?</legend>
+        <div class="group" id="feelings">
+          <button type="button" aria-pressed="false" value="good">Good</button>
+          <button type="button" aria-pressed="false" value="mixed">Mixed</button>
+          <button type="button" aria-pressed="false" value="difficult">Difficult</button>
+        </div>
+      </fieldset>
+      <label for="good">What went well?</label>
+      <textarea id="good" rows="2" dir="auto" autocomplete="off"></textarea>
+      <label for="better">What could have been better?</label>
+      <textarea id="better" rows="2" dir="auto" autocomplete="off"></textarea>
+      <label id="name-row" class="check" hidden><input type="checkbox" id="include-name"><span>Include Dr. Abdolghader Pakniyat’s name</span></label>
+      <p class="hint">Please leave out patient names and medical details.</p>
+      <p class="hint" id="empty" role="status"></p>
+      <button type="button" class="primary" id="make">Create my draft</button>
+      <button type="button" class="textbtn" id="own">Write in my own words</button>
+    </div>
+    <div id="result" hidden>
+    <button type="button" class="textbtn" id="edit-answers">← Edit my answers</button>
     <label for="draft" id="label">What would you like to share?</label>
     <textarea id="draft" rows="4" dir="auto" autocomplete="off"></textarea>
     <button type="button" class="textbtn" id="spelling" hidden>Use “Dr. Abdolghader Pakniyat”</button>
@@ -64,17 +93,6 @@
       <a id="continue" hidden>Continue after copying</a>
     </div>
 
-    <details id="guide">
-      <summary>Help me find the words</summary>
-      <div>
-        <label for="first">What happened?</label>
-        <select id="starter" aria-label="Optional sentence starter"><option value="">In my own words</option><option>I noticed</option><option>I appreciated</option><option>I had difficulty with</option></select>
-        <textarea id="first" rows="2" dir="auto" maxlength="1600" autocomplete="off"></textarea>
-        <label for="second">How did it affect you? <small>(optional)</small></label>
-        <textarea id="second" rows="2" dir="auto" maxlength="1400" autocomplete="off"></textarea>
-        <button type="button" id="use-words">Add to my draft</button>
-      </div>
-    </details>
     <details id="dates">
       <summary>Add a visit date</summary>
       <div><label for="date">Date of your visit</label><input id="date" type="date"><button id="insert" type="button">Add date to review</button></div>
@@ -89,6 +107,7 @@
       </div>
     </details>
     <button id="adapt" class="textbtn" type="button" hidden>Adapt this note for a public review</button>
+    </div>
   </section>
 </main>
 <script>
@@ -109,7 +128,7 @@ let previousNoteSource;
 let firstPublicVersion = '';
 let publicText = '';
 let insertedDate = '';
-const namePattern = /\b(?:Dr\.?\s+(?:(?:Abdolghader|Abdulghader|Abdolghadir|Abdulqader|Abdol)\s+)?Pakni(?:yat|at|et)|(?:Abdolghader|Abdulghader|Abdolghadir|Abdulqader)\s+Pakni(?:yat|at|et)|Dr\.?\s+(?:Abdolghader|Abdol)(?=\s*(?:[.,!?]|$)|\s+(?:was|is|had|helped|explained|listened|took|gave|saw|treated)\b))\b/gi;
+const namePattern = /\b(?:Dr\.?\s+(?:(?:Abdolghader|Abdulghader|Abdolghadir|Abdulqader|Abdol)\s+)?Pakni(?:yat|at|et)|(?:Abdolghader|Abdulghader|Abdolghadir|Abdulqader)\s+Pakni(?:yat|at|et)|Pakni(?:yat|at|et)|Dr\.?\s+(?:Abdolghader|Abdol)(?![\w-]))\b/gi;
 const now = new Date();
 date.max = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
 const isDoctor = () => el('recipient').value === 'doctor';
@@ -135,9 +154,12 @@ function render() {
   el('title').textContent = privateMode ? 'Send a private note' : 'Write a Google review';
   document.title = el('title').textContent + ' · Dr. Pakniyat';
   el('scope').textContent = privateMode ? 'International Modern Hospital · Dubai' : 'International Modern Hospital · Public on Google';
-  el('label').textContent = privateMode ? 'What would you like them to know?' : 'How was your visit?';
+  el('label').textContent = privateMode ? 'Your private note' : 'Your Google review';
+  el('make').textContent = privateMode ? 'Draft my note' : 'Draft my review';
+  el('edit-answers').hidden = !privateMode && notePage;
+  showNameOption();
   draft.placeholder = 'A sentence or two is enough.';
-  el('address').hidden = !privateMode;
+  el('address').hidden = !privateMode || !el('result').hidden;
   el('other-row').hidden = isDoctor();
   el('doctor-options').hidden = !isDoctor();
   el('hospital-send').hidden = !isDoctor();
@@ -159,10 +181,10 @@ function requireWords(field, message) {
 function privateExport() {
   if (!isDoctor() && !requireWords(el('other'),'Enter a name or role.')) return '';
   if (!requireWords(draft,'Write a few words first.')) return '';
-  const name = isDoctor() ? doctorName : el('other').value.trim();
+  const to = isDoctor() ? '' : 'To ' + el('other').value.trim() + ',\n\n';
   const written = new Intl.DateTimeFormat('en-GB',{dateStyle:'long'}).format(new Date());
   const permission = el('permission').checked ? 'You may quote this note without my name in your professional portfolio.' : 'Please keep this note private.';
-  return 'To ' + name + ',\n\n' + draft.value.trim() + '\n\n' + written + '\n' + permission;
+  return to + draft.value.trim() + '\n\n' + written + '\n' + permission;
 }
 async function deliver(url, label) {
   const text = privateMode ? privateExport() : draft.value.trim();
@@ -200,22 +222,132 @@ el('other').addEventListener('input', () => { el('permission').checked = false; 
 el('recipient').addEventListener('change', () => { el('permission').checked = false; render(); });
 draft.addEventListener('input',updateAction);
 
-function sentence(starter, answer) {
-  let result = answer.trim();
-  if (!result) return '';
-  if (starter && !result.toLowerCase().startsWith(starter.toLowerCase() + ' ')) result = starter + ' ' + result;
-  result = result.replace(/^[a-z]/, c => c.toUpperCase());
-  return /[\p{L}\p{N}]$/u.test(result) ? result + '.' : result;
+let feeling = '';
+let lastAnswers = null;
+let lastGenerated = '';
+const good = el('good');
+const better = el('better');
+const includeName = el('include-name');
+
+function hasDoctorName(text) {
+  return text.search(namePattern) !== -1;
 }
-el('use-words').addEventListener('click', () => {
-  if (!requireWords(el('first'),'Add a few words about what happened.')) return;
-  const addition = [sentence(el('starter').value,el('first').value),sentence('',el('second').value)].filter(Boolean).join(' ');
-  draft.value = [draft.value.trim(),addition].filter(Boolean).join('\n\n');
-  el('first').value = el('second').value = el('starter').value = '';
-  el('guide').open = false;
-  updateAction();
-  draft.focus();
+function withNameChoice(text, include) {
+  return text.replace(namePattern, include ? doctorName : 'the doctor')
+    .replace(/(^|[.!?]\s+|\n+)the doctor/g, '$1The doctor');
+}
+function showNameOption() {
+  const visible = privateMode ? isDoctor() : hasDoctorName(good.value + ' ' + better.value);
+  el('name-row').hidden = !visible;
+  if (!visible && !(notePage && !privateMode)) includeName.checked = false;
+  el('empty').textContent = '';
+}
+function finish(line) {
+  const tidy = line.trim().replace(/\bi\b/g, 'I').replace(/^[a-z]/, c => c.toUpperCase());
+  return /[\p{L}\p{N}]$/u.test(tidy) ? tidy + '.' : tidy;
+}
+function describe(input, positive) {
+  const words = input.trim();
+  if (!words) return '';
+  const idea = words.replace(/[.!]+$/, '').trim();
+  if (/^(?:n\/?a|not applicable|no comment|skip|-)$/i.test(idea)) return '';
+  if (/^(?:no|nope|nothing to add|no comment for this|not sure|unsure)$/i.test(idea)) return '';
+  if (!positive && /^(?:all good|everything (?:was )?(?:good|fine)|nothing (?:bad|to improve)|no problems?)$/i.test(idea))
+    return 'Nothing in particular needed to change for me.';
+  if (/^(?:all good|all went well)$/i.test(idea)) return 'Everything went well for me.';
+  if (/^(?:good|great|excellent|fine|okay|ok|bad|poor|terrible|disappointing|satisfactory)$/i.test(idea))
+    return finish('My visit was ' + (/^ok$/i.test(idea) ? 'okay' : idea.toLowerCase()));
+  if (/^(?:none|nothing|nothing really|no complaints|no issues)$/i.test(idea)) {
+    if (!positive && /^(?:no complaints|no issues)$/i.test(idea)) return 'I had no complaints.';
+    return positive ? 'Nothing in particular went well for me.' : 'Nothing in particular needed to change for me.';
+  }
+  // Keep complete thoughts in the patient's own words.
+  if (/[.!?]\s+\S/.test(words)) return finish(words);
+  const adjective = idea.match(/^(?:(very|really|quite|too) )?(kind|helpful|professional|friendly|respectful|supportive|reassuring|rushed|confusing|stressful|frustrating|uncomfortable|slow|disorganized|disorganised)$/i);
+  if (adjective) return finish('I found the experience ' + idea.toLowerCase());
+  const wait = idea.match(/^(?:a |the )?(?:(very|too|really) )?(long|short) wait(?:ing time)?$/i);
+  if (wait) return finish('The wait was ' + (wait[1] ? wait[1] + ' ' : '') + wait[2].toLowerCase());
+  if (/^no (?:updates?|explanations?|privacy|seating|communication|follow.up|guidance|information|clear instructions)$/i.test(idea))
+    return finish('There ' + (/^no (?:updates|explanations|clear instructions)$/i.test(idea) ? 'were ' : 'was ') + idea.toLowerCase());
+  const staff = idea.match(/^(?:(?:a|the) )?((?:(?:very|really) )?(?:kind|friendly|professional|attentive|rude|unhelpful|helpful|patient|polite|dismissive|caring)) (staff|team|nurses?|doctors?)$/i);
+  if (staff) {
+    const subject = staff[2].toLowerCase();
+    const plural = ['staff','nurses','doctors'].includes(subject);
+    return finish('The ' + subject + (plural ? ' were ' : ' was ') + staff[1].toLowerCase());
+  }
+  if (/^(?:waited|felt|received|needed|wanted|had to|couldn.t|get no)\b/i.test(idea)) return finish('I ' + idea[0].toLowerCase() + idea.slice(1));
+  if (/^took\b/i.test(idea)) return finish('It ' + idea[0].toLowerCase() + idea.slice(1));
+  if (/^(?:listened|explained|helped|answered|checked|treated|kept|made)\b/i.test(idea))
+    return finish('They ' + idea[0].toLowerCase() + idea.slice(1));
+  const clause = /\b(?:am|is|was|were|are|has|have|had|did|didn.t|doesn.t|don.t|wasn.t|weren.t|could|should|would|can|couldn.t|can.t|listened|explained|helped|waited|felt|took|said|answered|kept|made|spoke|gave|checked|treated|seemed|worked|needs?|appreciate|liked|wish)\b/i;
+  if (/^(?:not enough|too (?:much|little|few|many))\s/i.test(idea)) return finish(words);
+  if (clause.test(idea) || /^(?:I|we|they|my|our|it|there|please|thank|Dr\.?\s)\b/i.test(idea) || !/[a-z]/i.test(idea)) {
+    const line = idea.replace(/^(staff|doctor|nurse|receptionist|wait|team)(?= (?:was|were|is|are|helped|explained|listened|took|said|gave|answered)\b)/i, 'The $1');
+    return finish(line === idea ? words : words.replace(idea,line));
+  }
+  if (!positive && /^(?:more|less|shorter|clearer|better|faster|quicker|earlier|regular|timelier|a little more)\b/i.test(idea))
+    return finish('I would have liked ' + idea[0].toLowerCase() + idea.slice(1));
+  if (!positive && /^long waiting times?$/i.test(idea)) return 'The wait was long.';
+  if (/^(?:[\p{L}'’-]+\s+){0,6}[\p{L}'’-]+$/u.test(idea)) {
+    const item = idea[0].toLowerCase() + idea.slice(1);
+    const article = /^(?:a|an|the|their|his|her|my|our|some|being|having|getting|feeling|waiting|seeing|hearing|how)\b/i.test(item) ? '' : 'the ';
+    return finish((positive ? 'I appreciated ' : 'I had difficulty with ') + article + item);
+  }
+  return finish(words);
+}
+
+function compose() {
+  const intro = feeling ? 'My experience was ' + feeling + '.' : '';
+  let body = [intro, describe(good.value,true), describe(better.value,false)].filter(Boolean).join(' ');
+  if (!body) return '';
+  const named = hasDoctorName(body);
+  body = withNameChoice(body, includeName.checked);
+  if (privateMode && includeName.checked && !named) body = 'Dear ' + doctorName + ',\n\n' + body;
+  return body;
+}
+function showResult(focus = true) {
+  el('questions').hidden = true;
+  el('result').hidden = false;
+  render();
+  if (focus) draft.focus();
+}
+el('feelings').querySelectorAll('button').forEach(button => {
+  button.addEventListener('click',() => {
+    feeling = feeling === button.value ? '' : button.value;
+    for (const option of el('feelings').querySelectorAll('button')) option.setAttribute('aria-pressed', String(option.value === feeling));
+    el('empty').textContent = '';
+  });
 });
+good.addEventListener('input',showNameOption);
+better.addEventListener('input',showNameOption);
+el('make').addEventListener('click',() => {
+  if (privateMode && !isDoctor() && !requireWords(el('other'),'Enter a name or role.')) return;
+  const text = compose();
+  if (!text) {
+    el('empty').textContent = 'Choose how your visit felt, or add a few words in either box.';
+    good.focus();
+    return;
+  }
+  const answers = JSON.stringify([privateMode,feeling,good.value,better.value,includeName.checked]);
+  if (answers !== lastAnswers) {
+    if (draft.value.trim() && draft.value !== lastGenerated && !window.confirm('Replace your edited draft with a draft from these answers?')) return;
+    draft.value = lastGenerated = text;
+    lastAnswers = answers;
+  }
+  showResult();
+});
+el('own').addEventListener('click',() => {
+  if (privateMode && !isDoctor() && !requireWords(el('other'),'Enter a name or role.')) return;
+  if (privateMode && includeName.checked && !draft.value.trim()) draft.value = 'Dear ' + doctorName + ',\n\n';
+  showResult();
+});
+el('edit-answers').addEventListener('click',() => {
+  el('result').hidden = true;
+  el('questions').hidden = false;
+  render();
+  el('feelings').querySelector('button').focus();
+});
+
 el('spelling').addEventListener('click', () => {
   draft.value = draft.value.replace(namePattern, doctorName);
   updateAction();
@@ -257,10 +389,8 @@ el('save').addEventListener('click', () => {
 function switchEditor(toPrivate, value) {
   privateMode = toPrivate;
   draft.value = value;
-  el('guide').open = el('options').open = el('dates').open = false;
-  el('first').value = el('second').value = el('starter').value = '';
-  render();
-  draft.focus();
+  el('options').open = el('dates').open = false;
+  showResult();
 }
 el('adapt').addEventListener('click', () => {
   if (!requireWords(draft,'Write your note first.')) return;
@@ -268,7 +398,8 @@ el('adapt').addEventListener('click', () => {
   if (source !== previousNoteSource) {
     if (previousNoteSource !== undefined && publicText !== firstPublicVersion &&
         !window.confirm('Replace your edited review with the updated note?')) return;
-    publicText = source.replace(/^(?:thank you|thanks) for (the|your|all|everything)\b/i,'I appreciated $1')
+    const body = source.replace(/^Dear Dr\. Abdolghader Pakniyat,\s*/i,'');
+    publicText = withNameChoice(body,false).replace(/^(?:thank you|thanks) for (the|your|all|everything)\b/i,'I appreciated $1')
       .replace(/^(?:thank you|thanks) for ((?:not )?(?:helping|explaining|listening|taking|being|answering|making|checking|showing|giving|keeping|following))\b/i,'I appreciated you $1');
     firstPublicVersion = publicText;
     previousNoteSource = source;
@@ -282,11 +413,6 @@ el('back-note').addEventListener('click', () => {
   switchEditor(true,privateText);
 });
 render();
-if (!notePage && params.get('help') === '1') {
-  const guide = el('guide');
-  el('editor').insertBefore(guide, el('label'));
-  guide.open = true;
-}
 </script>
 </body>
 </html>
