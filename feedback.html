@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#132f44">
+  <title>Patient feedback · Dr. Pakniyat</title>
+  <style>
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body { margin: 0; background: #edf2f1; color: #132f44; font: 16px/1.5 system-ui, sans-serif }
+    main { max-width: 32rem; margin: 1rem auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px #132f4412 }
+    header { padding: 22px 24px; background: #132f44; color: white }
+    header a { color: #c5e8e4 }
+    h1 { margin: 14px 0 0; font: 600 clamp(1.8rem, 7vw, 2.3rem)/1.15 Georgia, serif }
+    h2 { margin: 0; font-size: 1.3rem }
+    section { padding: 22px 24px }
+    p { margin: 0 0 1rem }
+    label { display: block; font-weight: 650 }
+    select, input[type=text], textarea { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid #899da0; border-radius: 7px; background: white; color: inherit; font: inherit }
+    textarea { display: block; min-height: 5.3rem; resize: vertical }
+    .question { margin-bottom: 1rem }
+    .muted, small { color: #435c66 }
+    small { font-size: .88rem; font-weight: 400 }
+    button, .action { display: inline-block; min-height: 44px; border: 1px solid #116b65; border-radius: 8px; padding: 10px 14px; background: white; color: #145956; font: 650 1rem/1.45 system-ui, sans-serif; text-align: center; cursor: pointer; text-decoration: none }
+    .back { border: 0; padding: 8px 0; text-decoration: underline; font-weight: 500 }
+    .primary { background: #116b65; color: white }
+    .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px }
+    a { color: #145956; text-underline-offset: 3px }
+    :focus-visible { outline: 3px solid #db8a22; outline-offset: 3px }
+    .check { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0; font-weight: 400 }
+    .check input { width: 20px; height: 20px; flex: none }
+    #output { min-height: 9rem }
+    .hint { margin-top: 8px; font-size: .9rem }
+    #status { min-height: 1.5em; margin: 9px 0 0; color: #145956 }
+    .destination { margin: 12px 0 0; border-top: 1px solid #dbe5e4; padding-top: 14px }
+    #skip { display: inline-block; margin-top: 16px }
+    @media(max-width:520px) { body { background: white } main { margin: 0; border-radius: 0; box-shadow: none } }
+  </style>
+</head>
+<body>
+<main>
+  <header><a href="./">← Dr. Pakniyat’s card</a><h1 id="title">Patient feedback</h1></header>
+  <noscript><section><p><a href="https://www.imh.ae/contact">Give private feedback to International Modern Hospital</a></p><p><a href="https://maps.app.goo.gl/CZNU1CQVAK6Wx9RK6">Review International Modern Hospital on Google Maps</a></p></section></noscript>
+  <section id="writer" hidden>
+    <p id="intro"></p>
+    <form id="questions" autocomplete="off">
+      <div id="recipient-fields" class="question" hidden>
+        <label for="recipient">Who is your note for?</label>
+        <select id="recipient"><option value="doctor">Dr. Abdolghader Pakniyat</option><option value="other">Another team member</option></select>
+        <div id="other-fields" hidden>
+          <label for="other">Their name or role</label>
+          <input id="other" type="text" maxlength="100" dir="auto">
+        </div>
+      </div>
+      <div class="question">
+        <label for="first" id="first-label">What happened during your visit?</label>
+        <select id="first-start" aria-label="Choose a sentence starter for your first answer">
+          <option value="">Start in my own words</option><option value="I noticed">I noticed…</option><option value="I appreciated">I appreciated…</option><option value="I had difficulty with">I had difficulty with…</option>
+        </select>
+        <textarea id="first" rows="2" maxlength="1600" dir="auto" required></textarea>
+      </div>
+      <div class="question">
+        <label for="second">What would you like to add? <small>Optional</small></label>
+        <select id="second-start" aria-label="Choose a sentence starter for your second answer">
+          <option value="">Start in my own words</option><option value="I felt">I felt…</option><option value="It helped me">It helped me…</option><option value="It would help if">It would help if…</option>
+        </select>
+        <textarea id="second" rows="2" maxlength="1400" dir="auto"></textarea>
+      </div>
+      <p class="muted hint">Please leave out diagnoses, patient names and contact details. Your draft stays in this browser until you choose to share it.</p>
+      <button class="primary" type="submit">Write my draft</button>
+    </form>
+    <a id="skip" rel="noreferrer" target="_blank"></a>
+  </section>
+  <section id="review" hidden>
+    <h2 id="draft-title">Your draft</h2>
+    <button id="back" type="button" class="back">← Back to answers</button>
+    <label for="output"><small>Edit the wording so it sounds like you.</small></label>
+    <textarea id="output" rows="6" dir="auto" required autocomplete="off"></textarea>
+    <div id="private-tools" hidden>
+      <label class="check"><input type="checkbox" id="permission"><span>The recipient may quote this note without my name in a professional portfolio. <small>Optional</small></span></label>
+      <small>Your sharing preference is included with the note.</small>
+    </div>
+    <div class="buttons">
+      <button class="primary" id="copy" type="button">Copy draft</button>
+      <button id="send" type="button" hidden>Share note…</button>
+      <button id="save" type="button" hidden>Save note as a file</button>
+    </div>
+    <p id="status" role="status"></p>
+    <textarea id="manual" rows="4" readonly hidden aria-label="Text to copy manually" dir="auto"></textarea>
+    <div class="destination">
+      <p id="next"></p>
+      <a class="action" id="destination" target="_blank" rel="noreferrer"></a>
+      <p id="doctor-contact" class="hint" hidden><a href="https://wa.me/971504267339" target="_blank" rel="noreferrer">Open Dr. Pakniyat’s WhatsApp</a> to paste your note directly. Your number is visible when you send it.</p>
+    </div>
+  </section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const privateNote = new URLSearchParams(location.search).get('type') === 'note';
+const maps = 'https://maps.app.goo.gl/CZNU1CQVAK6Wx9RK6';
+const hospital = 'https://www.imh.ae/contact';
+const targetUrl = privateNote ? hospital : maps;
+const draft = byId('output');
+const status = byId('status');
+byId('title').textContent = privateNote ? 'Recognize a team member' : 'Review the hospital';
+document.title = byId('title').textContent + ' · Dr. Pakniyat';
+byId('intro').textContent = privateNote
+  ? 'Write a private note for someone at International Modern Hospital. A few words are enough.'
+  : 'Write about your experience at International Modern Hospital, Dubai. Use your own words or choose a sentence starter.';
+byId('writer').hidden = false;
+byId('recipient-fields').hidden = !privateNote;
+if (privateNote) byId('first-label').textContent = 'What would you like them to know?';
+const skip = byId('skip');
+skip.href = targetUrl;
+skip.textContent = privateNote ? 'Go directly to the hospital contact form' : 'Write directly on Google Maps';
+function updateRecipient() {
+  const other = privateNote && byId('recipient').value === 'other';
+  byId('other-fields').hidden = !other;
+  byId('other').required = other;
+  byId('other').disabled = !other;
+}
+byId('recipient').addEventListener('change', updateRecipient);
+updateRecipient();
+
+function sentence(starter, answer) {
+  let result = answer.trim();
+  if (!result) return '';
+  if (starter && !result.toLowerCase().startsWith(starter.toLowerCase() + ' ')) {
+    result = starter + ' ' + result;
+  }
+  result = result.replace(/^[a-z]/, letter => letter.toUpperCase());
+  if (/[\p{L}\p{N}]$/u.test(result)) result += '.';
+  return result;
+}
+function validText(field) {
+  if (field.value.trim()) return true;
+  field.setCustomValidity('Please add a few words.');
+  field.reportValidity();
+  field.setCustomValidity('');
+  return false;
+}
+let lastAnswers;
+let originalDraft;
+byId('back').addEventListener('click', () => {
+  byId('review').hidden = true;
+  byId('writer').hidden = false;
+  byId('first').focus();
+});
+byId('questions').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!validText(byId('first'))) return;
+  const doctor = byId('recipient').value === 'doctor';
+  if (privateNote && !doctor && !validText(byId('other'))) return;
+  const body = [sentence(byId('first-start').value, byId('first').value),
+                sentence(byId('second-start').value, byId('second').value)].filter(Boolean).join(' ');
+  const who = doctor ? 'Dr. Abdolghader Pakniyat' : byId('other').value.trim();
+  const composed = privateNote ? 'To ' + who + ',\n\n' + body : body;
+  if (composed !== lastAnswers) {
+    if (lastAnswers !== undefined && draft.value !== originalDraft &&
+        !window.confirm('Replace the edits in your draft with these updated answers?')) return;
+    draft.value = composed;
+    originalDraft = composed;
+    lastAnswers = composed;
+    byId('permission').checked = false;
+    resetCopyStatus();
+  }
+  byId('writer').hidden = true;
+  byId('review').hidden = false;
+  byId('private-tools').hidden = !privateNote;
+  byId('save').hidden = !privateNote;
+  byId('send').hidden = !privateNote || typeof navigator.share !== 'function';
+  byId('doctor-contact').hidden = !privateNote || !doctor;
+  byId('copy').textContent = privateNote ? 'Copy note' : 'Copy review';
+  byId('next').textContent = privateNote
+    ? 'To send it through the hospital, copy the note and paste it into the Message field on the hospital contact form.'
+    : 'Copy your draft, open the hospital listing, and select “Write a review.” You choose the stars and decide whether to post.';
+  const destination = byId('destination');
+  destination.href = targetUrl;
+  destination.textContent = privateNote ? 'Open hospital contact form' : 'Open Google Maps';
+  draft.focus();
+  window.scrollTo(0, 0);
+});
+function exportText() {
+  if (!validText(draft)) return '';
+  if (!privateNote) return draft.value.trim();
+  const date = new Intl.DateTimeFormat('en-GB', {dateStyle: 'long'}).format(new Date());
+  const permission = byId('permission').checked
+    ? 'The writer gives the recipient permission to quote this note without their name in a professional portfolio.'
+    : 'Private note for the recipient. The writer has not given permission for portfolio use.';
+  return draft.value.trim() + '\n\n' + date + '\n' + permission;
+}
+byId('copy').addEventListener('click', async () => {
+  const text = exportText();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = privateNote ? 'Note and sharing preference copied.' : 'Review copied. It is ready to paste into Google Maps.';
+  } catch {
+    const fallback = byId('manual');
+    fallback.hidden = false;
+    fallback.value = text;
+    fallback.focus();
+    fallback.select();
+    status.textContent = 'Use your device’s Copy command on the selected text.';
+  }
+});
+byId('send').addEventListener('click', async () => {
+  const text = exportText();
+  if (!text) return;
+  try { await navigator.share({text}); }
+  catch (error) { if (error.name !== 'AbortError') status.textContent = 'Use Copy note or Save note as a file.'; }
+});
+byId('save').addEventListener('click', () => {
+  const text = exportText();
+  if (!text) return;
+  const url = URL.createObjectURL(new Blob([text + '\n'], {type: 'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'staff-recognition-note.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+});
+function resetCopyStatus() {
+  status.textContent = '';
+  byId('manual').hidden = true;
+  byId('manual').value = '';
+}
+draft.addEventListener('input', resetCopyStatus);
+byId('permission').addEventListener('change', resetCopyStatus);
+</script>
+</body>
+</html>
